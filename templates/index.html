@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Table Scrolling Fix */
+        .table-container {
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        /* Quick Action Buttons Styling */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 5px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        .btn-quick {
+            flex: 1;
+            padding: 5px;
+            background: #e0e0e0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .btn-quick:hover {
+            background: #d0d0d0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>HOSPITAL MANAGEMENT SYSTEM</h1>
+</div>
+
+<div class="container">
+    <div class="form-container">
+        <form id="patientForm" action="/add" method="POST">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Name of Tablets</label>
+                    <select name="name" id="name">
+                        <option>Nice</option>
+                        <option>Corona Vaccine</option>
+                        <option>Acetaminophen</option>
+                        <option>Adderall</option>
+                        <option>Amlodipine</option>
+                        <option>Ativan</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Reference No</label><input type="text" name="ref" id="ref" required></div>
+                <div class="form-group"><label>Dose</label><input type="text" name="dose" id="dose"></div>
+                <div class="form-group"><label>No of Tablets</label><input type="text" name="no_of_tablets" id="no_of_tablets"></div>
+                <div class="form-group"><label>Lot</label><input type="text" name="lot" id="lot"></div>
+                <div class="form-group"><label>Issue Date</label><input type="date" name="issue_date" id="issue_date"></div>
+                <div class="form-group"><label>Exp Date</label><input type="date" name="exp_date" id="exp_date"></div>
+                <div class="form-group"><label>Daily Dose</label><input type="text" name="daily_dose" id="daily_dose"></div>
+
+                <div class="form-group"><label>Storage Advice</label><input type="text" name="storage" id="storage"></div>
+                <div class="form-group"><label>NHS Number</label><input type="text" name="nhs" id="nhs"></div>
+                <div class="form-group"><label>Patient Name</label><input type="text" name="pname" id="pname"></div>
+                <div class="form-group"><label>Date of Birth</label><input type="text" name="dob" id="dob"></div>
+                <div class="form-group"><label>Address</label><input type="text" name="address" id="address"></div>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn btn-add">Add Prescription</button>
+                <button type="submit" formaction="/update" class="btn btn-update">Update</button>
+                <button type="button" onclick="deleteRecord()" class="btn btn-delete">Delete</button>
+                <button type="reset" class="btn btn-clear">Clear</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="bottom-section">
+        <div class="chat-box">
+            <h3>Interactive Patient Chatbot</h3>
+            <div id="chat-history" class="chat-history">
+                <div class="bot-msg">Hello! Select a patient row to enable quick buttons.</div>
+            </div>
+            
+            <div class="quick-actions">
+                <button onclick="triggerQuickAction('show')" class="btn-quick">Show</button>
+                <button onclick="triggerQuickAction('recommend')" class="btn-quick">Recmd</button>
+                <button onclick="triggerQuickAction('supply')" class="btn-quick">Supply</button>
+            </div>
+
+            <div class="chat-input">
+                <input type="text" id="user-input" placeholder="Type here...">
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ref No</th>
+                        <th>Patient Name</th>
+                        <th>Tablet</th>
+                        <th>Dose</th>
+                        <th>No of Tabs</th>
+                        <th>Issue Date</th>
+                        <th>Exp Date</th>
+                        <th>Daily Dose</th>
+                        <th>Storage</th>
+                        <th>NHS Number</th>
+                        <th>DOB</th>
+                        <th>Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in patients %}
+                    <tr onclick='fillForm({{ p|tojson }})'>
+                        <td>{{ p.Reference_No }}</td>
+                        <td>{{ p.patientname }}</td>
+                        <td>{{ p.Nameoftablets }}</td>
+                        <td>{{ p.dose }}</td>
+                        <td>{{ p.Numbersoftablets }}</td>
+                        <td>{{ p.issuedate }}</td>
+                        <td>{{ p.expdate }}</td>
+                        <td>{{ p.dailydose }}</td>
+                        <td>{{ p.storage }}</td>
+                        <td>{{ p.nhsnumber }}</td>
+                        <td>{{ p.DOB }}</td>
+                        <td>{{ p.patientaddress }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentRef = "";
+
+    // Fill form when clicking a table row
+    function fillForm(data) {
+        document.getElementById('name').value = data.Nameoftablets || "";
+        document.getElementById('ref').value = data.Reference_No || "";
+        document.getElementById('dose').value = data.dose || "";
+        document.getElementById('no_of_tablets').value = data.Numbersoftablets || "";
+        document.getElementById('lot').value = data.lot || "";
+        document.getElementById('issue_date').value = data.issuedate || "";
+        document.getElementById('exp_date').value = data.expdate || "";
+        document.getElementById('daily_dose').value = data.dailydose || "";
+        document.getElementById('storage').value = data.storage || "";
+        document.getElementById('nhs').value = data.nhsnumber || "";
+        document.getElementById('pname').value = data.patientname || "";
+        document.getElementById('dob').value = data.DOB || "";
+        document.getElementById('address').value = data.patientaddress || "";
+        
+        currentRef = data.Reference_No; // Set context for chatbot
+    }
+
+    function deleteRecord() {
+        const ref = document.getElementById('ref').value;
+        if(ref && confirm("Are you sure you want to delete " + ref + "?")) {
+            window.location.href = "/delete/" + ref;
+        }
+    }
+
+    // NEW FUNCTION: Handle Quick Buttons
+    function triggerQuickAction(actionType) {
+        const inputField = document.getElementById('user-input');
+        
+        // If a row is selected, construct the command
+        if (currentRef) {
+            if (actionType === 'show') inputField.value = "show " + currentRef;
+            if (actionType === 'recommend') inputField.value = "recommend " + currentRef;
+            if (actionType === 'supply') inputField.value = "supply " + currentRef;
+            sendMessage(); // Automatically send it
+        } else {
+            // If no row selected, just prompt the user
+            alert("Please select a patient row from the table first!");
+        }
+    }
+
+    // Chatbot AJAX
+    function sendMessage() {
+        const input = document.getElementById('user-input');
+        const history = document.getElementById('chat-history');
+        const text = input.value;
+        if(!text) return;
+
+        history.innerHTML += `<div class="user-msg">You: ${text}</div>`;
+        input.value = "";
+        history.scrollTop = history.scrollHeight;
+
+        fetch('/chat', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({message: text, context_ref: currentRef})
+        })
+        .then(response => {
+            if (!response.ok) throw new Error("Server Response Not OK");
+            return response.json();
+        })
+        .then(data => {
+            history.innerHTML += `<div class="bot-msg">Bot: ${data.response}</div>`;
+            history.scrollTop = history.scrollHeight;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            history.innerHTML += `<div class="bot-msg" style="color:red">Error: Connection failed.</div>`;
+        });
+    }
+</script>
+
+</body>
+</html>
